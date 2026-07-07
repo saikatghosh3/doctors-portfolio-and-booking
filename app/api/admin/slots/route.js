@@ -21,6 +21,13 @@ export async function GET(req) {
     { $unset: { locked_until: '', locked_at: '' } }
   );
 
+  // Auto-remove past-date slots that were never booked
+  const today = new Date().toISOString().split('T')[0];
+  await db.collection('time_slots').deleteMany({
+    date: { $lt: today },
+    is_available: true,
+  });
+
   // Build leave lookup
   const leaves = await db.collection('leaves').find({}).toArray();
   const leaveByDate = {};
