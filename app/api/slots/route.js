@@ -13,6 +13,13 @@ export async function GET() {
 
     const now = new Date().toISOString();
 
+    // Auto-remove past-date slots that were never booked
+    const today = new Date().toISOString().split('T')[0];
+    await db.collection('time_slots').deleteMany({
+      date: { $lt: today },
+      is_available: true,
+    });
+
     const slots = await db
       .collection('time_slots')
       .find({ is_available: true })
